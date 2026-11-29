@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="robots" content="noindex" />
+<title>위치</title>
+<style>
+  html, body, #map { margin: 0; height: 100%; width: 100%; background: #FBE3EE; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #956179; font: 15px sans-serif; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="msg">지도를 불러오는 중</div>
+<script>
+  // 수빈이 학습실 · 위치 지도. 좌표는 주소창 # 뒤에만 넣는다(서버로 전송되지 않음): #lat,lng
+  // 앱(WebView)·웹(iframe) 공용. 건물 이름/주소를 부모 화면에 알려 준다.
+  var KEY = 'a12575c582d80a1164bed1472aac2c80';
+  function post(m) {
+    var s = JSON.stringify(m);
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
+    else if (window.parent !== window) window.parent.postMessage(s, location.origin);
+  }
+  function fail(t) { document.getElementById('msg').textContent = t; post({ type: 'error', message: t }); }
+  var p = location.hash.slice(1).split(',').map(Number);
+  var lat = p[0], lng = p[1];
+  if (!isFinite(lat) || !isFinite(lng)) fail('위치 없음');
+  else if (!KEY || KEY.indexOf('%') === 0) fail('지도 키가 아직 설정되지 않았습니다');
+  else {
+    var sc = document.createElement('script');
+    sc.src = 'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey=' + encodeURIComponent(KEY);
+    sc.onerror = function () { fail('지도를 불러오지 못했습니다'); };
+    sc.onload = function () {
+      kakao.maps.load(function () {
+        document.getElementById('msg').style.display = 'none';
+        var pos = new kakao.maps.LatLng(lat, lng);
+        var map = new kakao.maps.Map(document.getElementById('map'), { center: pos, level: 3 });
+        new kakao.maps.Marker({ position: pos, map: map });
+        var g = new kakao.maps.services.Geocoder();
+        g.coord2Address(lng, lat, function (res, status) {
+          if (status !== kakao.maps.services.Status.OK || !res[0]) { post({ type: 'address', label: null }); return; }
+          var r = res[0], road = r.road_address, jib = r.address;
+          var building = road && road.building_name ? road.building_name : '';
+          var addr = road ? road.address_name : (jib ? jib.address_name : '');
+          post({ type: 'address', building: building || null, address: addr || null });
+        });
+      });
+    };
+    document.head.appendChild(sc);
+  }
+</script>
+</body>
+</html>
