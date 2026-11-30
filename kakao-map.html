@@ -23,9 +23,30 @@
     else if (window.parent !== window) window.parent.postMessage(s, location.origin);
   }
   function fail(t) { document.getElementById('msg').textContent = t; post({ type: 'error', message: t }); }
-  var p = location.hash.slice(1).split(',').map(Number);
-  var lat = p[0], lng = p[1];
-  if (!isFinite(lat) || !isFinite(lng)) fail('위치 없음');
+  // #lat,lng[,오차m] — 값이 바뀌면(hashchange) 지도를 다시 만들지 않고 표시·건물 이름만 갱신
+  function parse() { var p = location.hash.slice(1).split(',').map(Number); return { lat: p[0], lng: p[1], acc: p[2] }; }
+  var first = parse();
+  var map = null, marker = null, circle = null, geocoder = null;
+  function levelFor(acc) { return !(acc > 0) ? 3 : acc > 1500 ? 7 : acc > 700 ? 6 : acc > 300 ? 5 : acc > 120 ? 4 : 3; }
+  function show(v) {
+    if (!isFinite(v.lat) || !isFinite(v.lng) || !map) return;
+    var pos = new kakao.maps.LatLng(v.lat, v.lng);
+    marker.setPosition(pos);
+    if (v.acc > 40) {
+      if (!circle) circle = new kakao.maps.Circle({ map: map, strokeWeight: 1.5, strokeColor: '#CF4381', strokeOpacity: 0.7, fillColor: '#CF4381', fillOpacity: 0.12 });
+      circle.setPosition(pos); circle.setRadius(v.acc); circle.setMap(map);
+    } else if (circle) circle.setMap(null);
+    map.setLevel(levelFor(v.acc));
+    map.setCenter(pos);
+    geocoder.coord2Address(v.lng, v.lat, function (res, status) {
+      if (status !== kakao.maps.services.Status.OK || !res[0]) { post({ type: 'address', building: null, address: null }); return; }
+      var r = res[0], road = r.road_address, jib = r.address;
+      var building = road && road.building_name ? road.building_name : '';
+      var addr = road ? road.address_name : (jib ? jib.address_name : '');
+      post({ type: 'address', building: building || null, address: addr || null });
+    });
+  }
+  if (!isFinite(first.lat) || !isFinite(first.lng)) fail('위치 없음');
   else if (!KEY || KEY.indexOf('%') === 0) fail('지도 키가 아직 설정되지 않았습니다');
   else {
     var sc = document.createElement('script');
@@ -34,17 +55,12 @@
     sc.onload = function () {
       kakao.maps.load(function () {
         document.getElementById('msg').style.display = 'none';
-        var pos = new kakao.maps.LatLng(lat, lng);
-        var map = new kakao.maps.Map(document.getElementById('map'), { center: pos, level: 3 });
-        new kakao.maps.Marker({ position: pos, map: map });
-        var g = new kakao.maps.services.Geocoder();
-        g.coord2Address(lng, lat, function (res, status) {
-          if (status !== kakao.maps.services.Status.OK || !res[0]) { post({ type: 'address', label: null }); return; }
-          var r = res[0], road = r.road_address, jib = r.address;
-          var building = road && road.building_name ? road.building_name : '';
-          var addr = road ? road.address_name : (jib ? jib.address_name : '');
-          post({ type: 'address', building: building || null, address: addr || null });
-        });
+        var pos = new kakao.maps.LatLng(first.lat, first.lng);
+        map = new kakao.maps.Map(document.getElementById('map'), { center: pos, level: levelFor(first.acc) });
+        marker = new kakao.maps.Marker({ position: pos, map: map });
+        geocoder = new kakao.maps.services.Geocoder();
+        show(first);
+        window.addEventListener('hashchange', function () { show(parse()); });
       });
     };
     document.head.appendChild(sc);
