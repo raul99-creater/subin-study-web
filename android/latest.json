@@ -1,12 +1,13 @@
 {
-  "versionCode": 479839,
-  "versionName": "1.2.2",
-  "apk": "subin-study-room-479839.apk",
-  "sha256": "ddc7987f68131c4a218a086cfd6c150ca7452285ddf078713d8324c7b96a3d31",
-  "size": 37612468,
+  "versionCode": 480002,
+  "versionName": "1.2.3",
+  "apk": "subin-study-room-480002.apk",
+  "sha256": "d1e3fce6bdca5d5c856d3e01a4ec2724c7547347dcdd2c3629a30f0527ce835b",
+  "size": 37614284,
   "notes": [
-    "위치: 제자 앱에서 숨김, 선생님만 봄",
-    "설치 후 첫 실행 때 위치 허용 창"
+    "로그아웃 후 빈 화면 수정",
+    "보고 싶어요: 푸시를 눌러 들어와도 팝업",
+    "교환일기 읽음 표시 수정"
   ],
-  "published_at": "2026-11-30T05:26:25Z"
+  "published_at": "2026-11-30T08:08:22Z"
 }
