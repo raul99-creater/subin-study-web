@@ -1,12 +1,12 @@
 {
-  "versionCode": 479738,
-  "versionName": "1.2.1",
-  "apk": "subin-study-room-479738.apk",
-  "sha256": "e4152f38956ecba0ea427d6c53fa0a530d6a27c86ed6266bd1ea2a95a0fed207",
-  "size": 37616388,
+  "versionCode": 479839,
+  "versionName": "1.2.2",
+  "apk": "subin-study-room-479839.apk",
+  "sha256": "ddc7987f68131c4a218a086cfd6c150ca7452285ddf078713d8324c7b96a3d31",
+  "size": 37612468,
   "notes": [
-    "지문 분석 필기 노트: 형광펜·성분 표시(S·V·O·C)·끊어 읽기",
-    "변형 5지선다 문제 표시(문제 데이터는 등록 후)"
+    "위치: 제자 앱에서 숨김, 선생님만 봄",
+    "설치 후 첫 실행 때 위치 허용 창"
   ],
-  "published_at": "2026-11-30T03:44:26Z"
+  "published_at": "2026-11-30T05:26:25Z"
 }
